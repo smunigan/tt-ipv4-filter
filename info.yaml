@@ -1,26 +1,23 @@
-# Tiny Tapeout project information
+
 project:
-  title:        "IPv4 Header Filter"      # Project title
-  author:       "Siddarth Muniganti"      # Your name
-  discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "streams in a 20 byte IPv4 header one byte per clock cycle and validates its checksum, length, and allows or drops it based on a configurable blocked protocol"      # One line description of what your project does
-  language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     0       # Clock frequency in Hz (or 0 if not applicable)
+  title:        "IPv4 Header Filter"      
+  author:       "Siddarth Muniganti"      
+  discord:      ""      
+  description:  "streams in a 20 byte IPv4 header one byte per clock cycle and validates its checksum, length, and allows or drops it based on a configurable blocked protocol"   
+  language:     "Verilog" 
+  clock_hz:     0       
 
-  # How many tiles your design occupies? A single tile is about 167x108 uM.
-  tiles: "1x1"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2 or 8x2
+  
+  tiles: "1x1"          
 
-  # Your top module name must start with "tt_um_". Make it unique by including your github username:
+  
   top_module:  "tt_um_smunigan_ipv4_filter"
 
-  # List your project's source files here.
-  # Source files must be in ./src and you must list each source file separately, one per line.
-  # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
+  
   source_files:
     - "tt_um_smunigan_ipv4_filter.v"
 
-# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
-# This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
+
 pinout:
   # Inputs
   ui[0]: "packet byte[0]"
