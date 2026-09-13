@@ -92,7 +92,7 @@ SkyWater SKY130 PDK.
 
 - `src/tt_um_smunigan_ipv4_filter.v` — main Verilog design
 - `test/` — cocotb testbench and simulation files
-- `docs/info.md` — project and interface documentation
+- `docs/info.md` — overview of how the design works and instructions for testing it
 - `info.yaml` — Tiny Tapeout project configuration
 
 ## Tiny Tapeout
