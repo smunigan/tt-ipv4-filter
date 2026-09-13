@@ -1,42 +1,107 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# IPv4 Header-Filtering ASIC
 
-# Tiny Tapeout Verilog Project Template
+A hardware IPv4 packet filter written in Verilog. The design reads a 20-byte
+IPv4 header one byte per clock cycle, validates the header, identifies its
+protocol, and decides whether the packet should be allowed or dropped.
 
-- [Read the documentation for project](docs/info.md)
+The main design is located in
+`src/tt_um_smunigan_ipv4_filter.v`.
 
-## What is Tiny Tapeout?
+## Features
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+- Processes one byte of an IPv4 header per valid clock cycle
+- Supports standard 20-byte IPv4 headers
+- Validates the IPv4 version and header length
+- Verifies the IPv4 header checksum
+- Detects malformed and undersized headers
+- Identifies TCP, UDP, and ICMP packets
+- Blocks a configurable IP protocol
+- Produces an allow-or-drop decision for each header
 
-To learn more and get started, visit https://tinytapeout.com.
+## How It Works
 
-## Set up your Verilog project
+The filter receives a 20-byte IPv4 header one byte at a time. As each byte
+arrives, the design stores or processes the fields needed to validate the
+packet.
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+The filter checks the following information:
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+- The version field must identify an IPv4 packet.
+- The header length must represent a standard 20-byte header.
+- The total length must not be smaller than the header.
+- The IPv4 header checksum must be valid.
+- The protocol field is compared with the currently blocked protocol.
 
-## Enable GitHub actions to build the results page
+A new packet begins when the packet-start and data-valid inputs are active.
+After the twentieth byte is processed, the design signals that processing is
+complete and reports its results. The blocked protocol can be changed through
+the configuration input.
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+## Interface and Outputs
 
-## Resources
+IPv4 header bytes are supplied through the 8-bit `ui_in` input. Control inputs
+indicate when each byte is valid, when a packet begins, and when the blocked
+protocol is changed.
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+Results are returned through the 8-bit `uo_out` output:
 
-## What next?
+- `uo_out[0]`: `1` when the packet is allowed
+- `uo_out[1]`: `1` when the packet is dropped
+- `uo_out[2]`: `1` for one clock cycle when processing is complete
+- `uo_out[3]`: `1` when the header is malformed
+- `uo_out[4]`: `1` when the IPv4 checksum is valid
+- `uo_out[5]`: `1` when the packet uses TCP
+- `uo_out[6]`: `1` when the packet uses UDP
+- `uo_out[7]`: `1` when the packet uses ICMP
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+When `uo_out[2]` becomes `1`, the other output bits contain the result for the
+completed header.
+
+## Protocol Identification
+
+The IPv4 protocol field is used to identify ICMP (1), TCP (6),
+and UDP (17). The filter can be configured to block one protocol
+number. A valid packet using the configured protocol is marked for dropping.
+
+The blocked protocol defaults to ICMP after reset. Other protocol numbers can
+also be configured for blocking, although only ICMP, TCP, and UDP have
+dedicated identification outputs.
+
+## Verification
+
+The design was verified with a Python testbench built using cocotb. The
+testbench covers:
+
+- Valid IPv4 packets
+- TCP, UDP, and ICMP identification
+- Configured protocol blocking
+- Corrupted IPv4 checksums
+- Invalid IPv4 version fields
+- Invalid header lengths
+- Total-length values below 20 bytes
+- Protocol reconfiguration between packets
+
+GTKWave was used to inspect internal signals and debug simulation behavior.
+
+## ASIC Implementation
+
+The design was synthesized and physically implemented with LibreLane using the
+SkyWater SKY130 PDK.
+
+## Repository Structure
+
+- `src/tt_um_smunigan_ipv4_filter.v` — main Verilog design
+- `test/` — cocotb testbench and simulation files
+- `docs/info.md` — detailed project and interface documentation
+- `info.yaml` — Tiny Tapeout project configuration
+
+## Tiny Tapeout
+
+This project was submitted to the
+[Tiny Tapeout SKY26c shuttle](https://app.tinytapeout.com/projects/5680)
+for fabrication. Tiny Tapeout provides a platform for manufacturing small
+digital and analog designs on a real chip.
+
+## Author
+
+Siddarth Muniganti
