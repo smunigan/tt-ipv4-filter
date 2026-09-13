@@ -16,7 +16,7 @@ The main design is located in
 - Detects malformed and undersized headers
 - Identifies TCP, UDP, and ICMP packets
 - Blocks a configurable IP protocol
-- Produces an allow-or-drop decision for each header
+- Produces an allow/drop decision for each header
 
 ## How It Works
 
@@ -33,7 +33,7 @@ The filter checks the following information:
 - The protocol field is compared with the currently blocked protocol.
 
 A new packet begins when the packet-start and data-valid inputs are active.
-After the twentieth byte is processed, the design signals that processing is
+After the 20th byte is processed the design signals that processing is
 complete and reports its results. The blocked protocol can be changed through
 the configuration input.
 
@@ -92,7 +92,7 @@ SkyWater SKY130 PDK.
 
 - `src/tt_um_smunigan_ipv4_filter.v` — main Verilog design
 - `test/` — cocotb testbench and simulation files
-- `docs/info.md` — detailed project and interface documentation
+- `docs/info.md` — project and interface documentation
 - `info.yaml` — Tiny Tapeout project configuration
 
 ## Tiny Tapeout
