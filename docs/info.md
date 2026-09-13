@@ -1,11 +1,3 @@
-<!---
-
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
--->
 
 ## How it works
 
@@ -13,8 +5,18 @@ This project streams in a 20 byte IPv4 header one byte per clock cycle and decid
 
 ## How to test
 
-Drive ui_in with the bytes of a 20 byte IPv4 header one byte per clock cycle and hold uio_in[0] (data valid) high throughout. Pulse uio_in[1] (packet start) high on the first byte. After the 20th byte, uo_out reports the result: allow/drop, done, malformed, checksum valid, and protocol type (TCP/UDP/ICMP). To block a different protocol, pulse uio_in[2] (configuration load) with the desired protocol number on ui_in (6 for TCP, 17 for UDP, and 1 for ICMP). A full testbench is in test/test.py.
+Drive `ui_in` with the bytes of a 20-byte IPv4 header, one byte per valid clock
+cycle. Keep `uio_in[0]` (data valid) high while sending consecutive bytes. Set
+`uio_in[1]` (packet start) high while sending the first byte.
 
+After the 20th byte is processed, `uo_out[2]` (done) becomes high for one
+clock cycle. The remaining `uo_out` bits report whether the packet is allowed
+or dropped, whether the header is malformed, whether the checksum is valid, and
+whether the protocol is TCP, UDP, or ICMP.
+
+To select a different blocked protocol, place its protocol number on `ui_in` and
+set both `uio_in[2]` (configuration load) and `uio_in[0]` (data valid) high for
+one clock cycle. The protocol numbers are 1 for ICMP, 6 for TCP, and 17 for UDP.
 
 ## External hardware
 
